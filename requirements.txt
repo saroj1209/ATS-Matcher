@@ -10,3 +10,5 @@ gunicorn
 nltk==3.9.2
 scikit-learn==1.6.1
 PyPDF2==3.0.1
+google-genai
+python-dotenv
