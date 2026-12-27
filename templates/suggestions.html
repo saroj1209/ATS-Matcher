@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Suggestions | ATS Intelligence</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Inter", "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f7fc;
+            color: #1e293b;
+        }
+
+        .navbar {
+            height: 72px;
+            background: white;
+            border-bottom: 1px solid #e8ebf2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 7%;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 750;
+            color: #4f46e5;
+        }
+
+        .brand span {
+            color: #1e293b;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: #4f46e5;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .main {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 22px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            margin: 0 0 8px;
+            font-size: 27px;
+        }
+
+        .heading p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e8ebf2;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 20px rgba(15,23,42,0.035);
+        }
+
+        .card h2 {
+            font-size: 17px;
+            margin: 0 0 18px;
+        }
+
+        .feedback {
+            background: #eef2ff;
+            border: 1px solid #e0e7ff;
+        }
+
+        .feedback p {
+            color: #475569;
+            line-height: 1.8;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .skill-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .skill-box {
+            padding: 18px;
+            border-radius: 11px;
+            border: 1px solid #e8ebf2;
+        }
+
+        .skill-box h3 {
+            font-size: 14px;
+            margin: 0 0 15px;
+        }
+
+        .skill {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 4px 3px 4px 0;
+        }
+
+        .matched {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .partial {
+            background: #fef3c7;
+            color: #a16207;
+        }
+
+        .missing {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .recommendation {
+            padding: 17px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .recommendation:last-child {
+            border: none;
+        }
+
+        .recommendation h3 {
+            font-size: 14px;
+            margin: 0 0 8px;
+            color: #4f46e5;
+        }
+
+        .recommendation p {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.7;
+            margin: 5px 0;
+        }
+
+        .keyword {
+            display: inline-block;
+            background: #eef2ff;
+            color: #4f46e5;
+            padding: 8px 13px;
+            margin: 5px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .empty {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        @media(max-width: 750px) {
+            .skill-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .heading h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="brand">ATS<span> Intelligence</span></div>
+    <a href="{{ url_for('home') }}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+</nav>
+
+<main class="main">
+
+    <div class="heading">
+        <h1>AI Resume Improvement Report</h1>
+        <p>Personalized recommendations generated from your resume and job description.</p>
+    </div>
+
+    <!-- Overall Feedback -->
+    <section class="card feedback">
+        <h2>✦ Overall Resume Feedback</h2>
+        <p>
+            {{ analysis.overall_feedback or
+            "No overall feedback is available yet." }}
+        </p>
+    </section>
+
+    <!-- Skills Analysis -->
+    <section class="card">
+        <h2>Technical Skills Analysis</h2>
+
+        <div class="skill-grid">
+
+            <div class="skill-box">
+                <h3 style="color:#15803d;">✓ Matched Skills</h3>
+                {% for item in analysis.matched_skills %}
+                    <span class="skill matched">{{ item.skill }}</span>
+                {% else %}
+                    <p class="empty">No matched skills found.</p>
+                {% endfor %}
+            </div>
+
+            <div class="skill-box">
+                <h3 style="color:#a16207;">◉ Partial Matches</h3>
+                {% for item in analysis.partial_skills %}
+                    <span class="skill partial">{{ item.skill }}</span>
+                {% else %}
+                    <p class="empty">No partial matches found.</p>
+                {% endfor %}
+            </div>
+
+            <div class="skill-box">
+                <h3 style="color:#dc2626;">✕ Missing Skills</h3>
+                {% for item in analysis.missing_skills %}
+                    <span class="skill missing">{{ item.skill }}</span>
+                {% else %}
+                    <p class="empty">No missing skills identified.</p>
+                {% endfor %}
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Skill Evidence -->
+    <section class="card">
+        <h2>Skill Evidence & Explanation</h2>
+
+        {% for item in analysis.matched_skills + analysis.partial_skills + analysis.missing_skills %}
+
+        <div class="recommendation">
+            <h3>{{ item.skill }}</h3>
+            <p><strong>Status:</strong> {{ item.status }}</p>
+            <p><strong>Resume Evidence:</strong>
+                {{ item.resume_evidence or "No direct evidence identified." }}
+            </p>
+            <p><strong>Explanation:</strong>
+                {{ item.explanation }}
+            </p>
+        </div>
+
+        {% else %}
+            <p class="empty">No skill analysis available.</p>
+        {% endfor %}
+    </section>
+
+    <!-- Recommendations -->
+    <section class="card">
+        <h2>💡 Personalized Improvement Recommendations</h2>
+
+        {% for item in analysis.suggestions %}
+
+        <div class="recommendation">
+            <h3>{{ loop.index }}. {{ item.section }}</h3>
+            <p><strong>Observation:</strong> {{ item.issue }}</p>
+            <p><strong>Recommendation:</strong> {{ item.recommendation }}</p>
+        </div>
+
+        {% else %}
+            <p class="empty">No recommendations available yet.</p>
+        {% endfor %}
+    </section>
+
+    <!-- Keywords -->
+    <section class="card">
+        <h2>Relevant Job Description Keywords</h2>
+        <p class="empty">
+            Review these skills and keywords. Include them only where
+            they accurately represent your experience.
+        </p>
+
+        {% for item in analysis.matched_skills + analysis.partial_skills + analysis.missing_skills %}
+            <span class="keyword">{{ item.skill }}</span>
+        {% else %}
+            <p class="empty">No keywords available.</p>
+        {% endfor %}
+    </section>
+
+</main>
+
+<footer class="footer">
+    ATS Intelligence · AI-powered Resume Analysis
+</footer>
+
+</body>
+</html>

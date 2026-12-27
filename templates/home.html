@@ -1,9 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATS Resume Matcher</title>
+    <title>ATS Resume Intelligence</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         * {
@@ -13,111 +17,539 @@
 
         body {
             margin: 0;
-            background: #f6f7fb;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            background: #f5f7fc;
+            color: #1e293b;
+            min-height: 100vh;
         }
 
-        .container {
+        .navbar {
+            height: 72px;
             background: #ffffff;
-            width: 420px;
-            padding: 32px;
-            border-radius: 14px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-bottom: 1px solid #e8ebf2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 7%;
         }
 
-        h1 {
-            margin: 0;
-            margin-bottom: 8px;
-            font-size: 22px;
-            font-weight: 600;
-            color: #111827;
-            text-align: center;
+        .brand {
+            font-size: 21px;
+            font-weight: 750;
+            color: #4f46e5;
         }
 
-        p {
-            margin: 0 0 24px 0;
-            font-size: 14px;
-            color: #6b7280;
-            text-align: center;
+        .brand span {
+            color: #1e293b;
         }
 
-        label {
+        .nav-tag {
             font-size: 13px;
-            font-weight: 600;
-            color: #374151;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 8px 14px;
+            border-radius: 20px;
+        }
+
+        .main {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 0 22px;
+        }
+
+        .heading {
+            margin-bottom: 28px;
+        }
+
+        .heading h1 {
+            font-size: 27px;
+            margin: 0 0 8px;
+            color: #172033;
+        }
+
+        .heading p {
+            color: #64748b;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, 0.035);
+        }
+
+        .upload-card {
+            margin-bottom: 28px;
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0 0 7px;
+        }
+
+        .section-description {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 22px;
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .file-box {
+            border: 1px dashed #cbd5e1;
+            background: #fafbff;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .file-box label {
             display: block;
-            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 650;
+            margin-bottom: 12px;
         }
 
         input[type="file"] {
             width: 100%;
-            padding: 12px;
-            border: 1px dashed #d1d5db;
-            border-radius: 10px;
-            background: #fafafa;
-            font-size: 14px;
-            margin-bottom: 20px;
-            cursor: pointer;
+            font-size: 13px;
+            color: #64748b;
         }
 
-        input[type="file"]:hover {
-            border-color: #6366f1;
-            background: #f5f7ff;
-        }
-
-        input[type="submit"] {
-            width: 100%;
-            padding: 14px;
-            border-radius: 10px;
-            border: none;
-            background: #6366f1;
-            color: #ffffff;
-            font-size: 15px;
+        input[type="file"]::file-selector-button {
+            padding: 9px 13px;
+            border: 0;
+            border-radius: 7px;
+            background: #eef2ff;
+            color: #4f46e5;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
+            margin-right: 10px;
         }
 
-        input[type="submit"]:hover {
-            background: #4f46e5;
+        .submit-btn {
+            margin-top: 22px;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #5b55e7;
+            color: white;
+            font-size: 15px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #4841d1;
             transform: translateY(-1px);
         }
 
-        .result {
-            margin-top: 20px;
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .score-card {
             text-align: center;
-            font-size: 15px;
+        }
+
+        .score-card h2,
+        .suggestion-card h2 {
+            font-size: 17px;
+            text-align: left;
+            margin: 0 0 20px;
+        }
+
+        .chart-container {
+            width: 230px;
+            height: 230px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .chart-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .chart-center h3 {
+            font-size: 32px;
+            margin: 0;
+            color: #4f46e5;
+        }
+
+        .chart-center p {
+            color: #94a3b8;
+            font-size: 12px;
+            margin: 4px 0 0;
+        }
+
+        .score-note {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 20px;
+        }
+        
+        .suggestion-btn {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 11px 18px;
+            background: #5b55e7;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 13px;
             font-weight: 600;
+        }
+
+        .suggestion-btn:hover {
+            background: #4841d1;
+        }
+
+        .skill-section {
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        .skill-section h3 {
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .skill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill {
+            padding: 7px 11px;
+            font-size: 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .matched {
+            color: #15803d;
+            background: #dcfce7;
+        }
+
+        .partial {
+            color: #a16207;
+            background: #fef3c7;
+        }
+
+        .missing {
+            color: #dc2626;
+            background: #fee2e2;
+        }
+
+        .suggestion-card {
+            min-height: 350px;
+        }
+
+        .suggestion-item {
+            display: flex;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-icon {
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eef2ff;
+            color: #4f46e5;
+            font-weight: bold;
+        }
+
+        .suggestion-item h3 {
+            font-size: 14px;
+            margin: 0 0 6px;
+        }
+
+        .suggestion-item p {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .empty-message {
+            color: #94a3b8;
+            font-size: 13px;
+            padding: 15px 0;
+        }
+
+        .result-message {
             color: #16a34a;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        @media(max-width: 750px) {
+            .result-grid,
+            .upload-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .main {
+                margin-top: 25px;
+            }
+
+            .heading h1 {
+                font-size: 23px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <div class="container">
-        <h1>ATS Resume Matcher</h1>
-        <p>Upload resume and job description to check compatibility</p>
+    <nav class="navbar">
+        <div class="brand">ATS<span> Intelligence</span></div>
+        <div class="nav-tag">AI Powered Resume Analysis</div>
+    </nav>
 
-        <form method="POST" enctype="multipart/form-data">
-            
-            <label>Resume (PDF)</label>
-            <input type="file" name="resume_pdf" accept=".pdf" required>
+    <main class="main">
 
-            <label>Job Description (PDF)</label>
-            <input type="file" name="jd_pdf" accept=".pdf" required>
-
-            <input type="submit" value="Check Match">
-
-        </form>
-
-        <div class="result">
-            {{ msg }}
+        <div class="heading">
+            <h1>Resume Analysis Dashboard</h1>
+            <p>Understand your resume compatibility and discover ways to improve it.</p>
         </div>
-    </div>
+
+        <!-- Upload Section -->
+        <section class="card upload-card">
+
+            <h2 class="section-title">Analyze your resume</h2>
+            <p class="section-description">
+                Upload your resume and the job description to get an intelligent analysis.
+            </p>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                <div class="upload-grid">
+
+                    <div class="file-box">
+                        <label>📄 Your Resume</label>
+                        <input type="file" name="resume_pdf"
+                               accept=".pdf" required>
+                    </div>
+
+                    <div class="file-box">
+                        <label>📋 Job Description</label>
+                        <input type="file" name="jd_pdf"
+                               accept=".pdf" required>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Analyze Resume →
+                </button>
+
+            </form>
+        </section>
+
+        {% if score is defined or analysis is defined %}
+
+        <!-- Results -->
+        <div class="result-grid">
+
+            <!-- LEFT: SCORE AND SKILLS -->
+            <section class="card score-card">
+
+                <h2>Resume Compatibility</h2>
+
+                 {% set score_value = score|float %}
+                <div class="chart-container">
+                    <canvas id="scoreChart"></canvas>
+
+                    <div class="chart-center">
+                     <h3>{{ "%.1f"|format(score_value) }}%</h3>
+                        <p>Match Score</p>
+                    </div>
+                </div>
+
+                <p class="score-note">
+                    Your resume's textual similarity with the job description.
+                </p>
+
+                {% if analysis %}
+
+                <div class="skill-section">
+                    <h3>✓ Matched Skills</h3>
+                    <div class="skill-list">
+                        {% for item in analysis.matched_skills %}
+                        <span class="skill matched">
+                            {{ item.skill }}
+                        </span>
+                        {% else %}
+                        <span class="empty-message">No matched skills found.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="skill-section">
+                    <h3>◉ Partially Demonstrated</h3>
+                    <div class="skill-list">
+                        {% for item in analysis.partial_skills %}
+                        <span class="skill partial">
+                            {{ item.skill }}
+                        </span>
+                        {% else %}
+                        <span class="empty-message">No partial matches found.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="skill-section">
+                    <h3>✕ Missing from Resume</h3>
+                    <div class="skill-list">
+                        {% for item in analysis.missing_skills %}
+                        <span class="skill missing">
+                            {{ item.skill }}
+                        </span>
+                        {% else %}
+                        <span class="empty-message">No missing skills identified.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% endif %}
+
+            </section>
+
+
+            <!-- RIGHT: SUGGESTIONS -->
+            
+            <section class="card suggestion-card">
+
+                <h2>💡 Key Resume Improvements</h2>
+
+                {% if analysis and analysis.suggestions %}
+
+                    {% for item in analysis.suggestions[:3] %}
+
+                    <div class="suggestion-item">
+
+                        <div class="suggestion-icon">
+                            {{ loop.index }}
+                        </div>
+
+                        <div>
+                            <h3>{{ item.section }}</h3>
+
+                            <p>
+                                <strong>Improvement:</strong>
+                                {{ item.recommendation }}
+                            </p>
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                    <a href="{{ url_for('suggestions') }}"
+                    class="suggestion-btn">
+                        View All Suggestions →
+                    </a>
+
+                {% else %}
+
+                    <p class="empty-message">
+                        Your improvement points will appear here
+                        after Gemini analyzes your resume.
+                    </p>
+
+                {% endif %}
+
+            </section>
+
+        </div>
+
+        {% endif %}
+
+    </main>
+
+    <footer class="footer">
+        ATS Intelligence · Resume Analysis Powered by NLP and Gemini
+    </footer>
+
+
+    <!-- Chart -->
+   {% if score is defined %}
+    <script>
+        const scoreValue = Number("{{ score_value }}");
+
+        const ctx = document.getElementById("scoreChart");
+
+        new Chart(ctx, {
+            type: "doughnut",
+
+            data: {
+                labels: ["Matched", "Remaining"],
+                datasets: [{
+                    data: [scoreValue, 100 - scoreValue],
+                    backgroundColor: ["#5b55e7", "#e9edf5"],
+                    borderWidth: 0,
+                    hoverOffset: 6
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "78%",
+
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: "bottom",
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+    {% endif %}
 
 </body>
 </html>
